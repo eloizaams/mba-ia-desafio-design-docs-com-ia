@@ -33,7 +33,7 @@
 - [x] **Fase 6** — `README.md` substituído pelo processo (enunciado original em `git show aabb758:README.md`) → commit `docs: README do processo`
 - [x] **Fase 7** — Verificação automatizada verde (525 timestamps, 190 caminhos, 14 docs) + `DESAFIOS.md` → commit final
 
-> Commits pendentes de execução via agent `caverman-commit` (regra da usuária; agent em instalação).
+> Todas as fases concluídas e verificadas; entrega consolidada no PR da branch `docs/design-docs-webhooks`.
 
 ---
 
