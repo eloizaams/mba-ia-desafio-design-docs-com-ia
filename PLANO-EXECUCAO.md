@@ -24,7 +24,7 @@
 
 - [x] **Fase 0** — Este arquivo criado na raiz
 - [x] **Fase 0.5** — Skill `design-docs` criada em `~/.claude/skills/design-docs/` (SKILL.md + 5 references + script de verificação)
-- [ ] **Fase 1** — 7 ADRs em `docs/adrs/` + índice no `docs/adrs/README.md` → commit `docs: ADRs 001-007`
+- [x] **Fase 1** — 7 ADRs em `docs/adrs/` + índice no `docs/adrs/README.md` → commit `docs: ADRs 001-007`
 - [ ] **Fase 2** — `docs/RFC.md` (2–4 págs) → commit `docs: RFC`
 - [ ] **Fase 3** — `docs/FDD.md` → commit `docs: FDD`
 - [ ] **Fase 4** — `docs/PRD.md` → commit `docs: PRD`
