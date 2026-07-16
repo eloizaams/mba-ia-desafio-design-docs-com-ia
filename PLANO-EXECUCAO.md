@@ -1,4 +1,4 @@
-2# PLANO-EXECUCAO — Pacote de Design Docs (Webhooks OMS)
+# PLANO-EXECUCAO — Pacote de Design Docs (Webhooks OMS)
 
 > **Fonte de verdade do loop autônomo.** Ao iniciar qualquer sessão: leia SOMENTE este arquivo,
 > execute a primeira fase não marcada, marque o checkbox, registre no Diário de Iterações se
@@ -11,6 +11,7 @@
 2. Toda afirmação nos docs precisa de âncora: `[hh:mm] Nome` da transcrição ou caminho real de arquivo.
 3. Itens **descartados/adiados** na reunião JAMAIS viram requisito — entram só em "Fora de escopo".
 4. Usar a skill `design-docs` (`~/.claude/skills/design-docs/`): carregar apenas o `references/<doc>.md` do documento em produção.
+5. **Git**: trabalhar SEMPRE na branch `docs/design-docs-webhooks` (nunca commitar direto na main). Commits devem ser feitos via agent `caverman-commit`; se ele não estiver disponível, perguntar à usuária antes de commitar de outra forma.
 
 ## Protocolo de economia de tokens
 
@@ -25,12 +26,14 @@
 - [x] **Fase 0** — Este arquivo criado na raiz
 - [x] **Fase 0.5** — Skill `design-docs` criada em `~/.claude/skills/design-docs/` (SKILL.md + 5 references + script de verificação)
 - [x] **Fase 1** — 7 ADRs em `docs/adrs/` + índice no `docs/adrs/README.md` → commit `docs: ADRs 001-007`
-- [ ] **Fase 2** — `docs/RFC.md` (2–4 págs) → commit `docs: RFC`
-- [ ] **Fase 3** — `docs/FDD.md` → commit `docs: FDD`
-- [ ] **Fase 4** — `docs/PRD.md` → commit `docs: PRD`
-- [ ] **Fase 5** — `docs/TRACKER.md` (varrer docs prontos) → commit `docs: tracker de rastreabilidade`
-- [ ] **Fase 6** — Substituir `README.md` pelo processo (enunciado original preservado em `git show aabb758:README.md`) → commit `docs: README do processo`
-- [ ] **Fase 7** — Verificação automatizada + correções + `DESAFIOS.md` → commit final
+- [x] **Fase 2** — `docs/RFC.md` (2–4 págs) → commit `docs: RFC`
+- [x] **Fase 3** — `docs/FDD.md` → commit `docs: FDD`
+- [x] **Fase 4** — `docs/PRD.md` → commit `docs: PRD`
+- [x] **Fase 5** — `docs/TRACKER.md` (101 linhas; 85% TRANSCRICAO / 15 CODIGO) → commit `docs: tracker de rastreabilidade`
+- [x] **Fase 6** — `README.md` substituído pelo processo (enunciado original em `git show aabb758:README.md`) → commit `docs: README do processo`
+- [x] **Fase 7** — Verificação automatizada verde (525 timestamps, 190 caminhos, 14 docs) + `DESAFIOS.md` → commit final
+
+> Todas as fases concluídas e verificadas; entrega consolidada no PR da branch `docs/design-docs-webhooks`.
 
 ---
 
@@ -41,11 +44,11 @@
 | ADR | Arquivo | Decisão | Âncoras |
 |---|---|---|---|
 | 001 | `ADR-001-padrao-outbox-no-mysql.md` | Outbox no MySQL, inserção na mesma transação do status | [09:04] Bruno (síncrono descartado: transação pesada, rollback impossível), [09:06] Diego (define outbox), [09:07] Larissa+Diego (Redis Streams descartado: infra extra, time pequeno), [09:08] Diego (índices status+created_at, batch), [09:08] Larissa (decisão) |
-| 002 | `ADR-002-worker-processo-separado-em-polling.md` | Worker separado, polling 2s | [09:09] Diego (polling 2s; trigger MySQL descartada: não notifica processo externo), [09:10] Larissa (latência mín. 2s aceita), [09:11] Diego (processo separado; se API reinicia perde worker), [09:11] Larissa (`src/worker.ts`, `npm run worker`), [09:30] Bruno (PrismaClient separado por processo, mesma DATABASE_URL) |
+| 002 | `ADR-002-worker-processo-separado-em-polling.md` | Worker separado, polling 2s | [09:09] Diego (polling 2s; trigger MySQL descartada: não notifica processo externo), [09:10] Larissa (latência mín. 2s aceita), [09:11] Diego (processo separado; se API reinicia perde worker), [09:11] Larissa (`src/worker.ts` proposto, `npm run worker`), [09:30] Bruno (PrismaClient separado por processo, mesma DATABASE_URL) |
 | 003 | `ADR-003-retry-backoff-exponencial-e-dlq.md` | 5 tentativas, backoff 1m/5m/30m/2h/12h (~15h), DLQ em tabela separada | [09:15] Diego (backoff; retry infinito descartado: evento pendurado), [09:16] Diego (3 descartado: mata cliente em manutenção de 2h), [09:17] Diego (progressão), [09:17] Larissa (decisão), [09:18] Diego (`webhook_dead_letter` separada vs flag failed; replay admin) |
 | 004 | `ADR-004-hmac-sha256-com-secret-por-endpoint.md` | HMAC-SHA256 sobre o corpo, secret única por endpoint, rotação com grace 24h | [09:19–09:20] Sofia (autenticidade+integridade, X-Signature), [09:20] Sofia (SHA-256 padrão de mercado), [09:21] Sofia (secret global descartada: vaza uma vaza tudo; rotação 24h), [09:22] Diego (caso real de vazamento), [09:22] Sofia (decisão) |
 | 005 | `ADR-005-entrega-at-least-once-com-x-event-id.md` | At-least-once; dedup pelo cliente via X-Event-Id (UUID gerado na inserção) | [09:24] Diego (at-least-once), [09:25] Diego (X-Event-Id UUID; exactly-once descartado: coordenação bilateral complexa; padrão Stripe/GitHub), [09:25] Sofia (responsabilidade no cliente), [09:26] Marcos (documenta no portal), [09:26] Larissa (decisão) |
-| 006 | `ADR-006-reuso-dos-padroes-existentes.md` | Módulo `src/modules/webhooks` no padrão do projeto; AppError/WEBHOOK_*/Pino/error middleware/Zod | [09:27] Bruno (padrão modular controller/service/repository/routes/schemas), [09:28] Bruno (worker: entry `src/worker.ts` + `webhook.processor.ts` no módulo; códigos WEBHOOK_NOT_FOUND, WEBHOOK_INVALID_URL, WEBHOOK_SECRET_REQUIRED), [09:29] Larissa (prefixo WEBHOOK_), [09:29] Bruno (Pino; error middleware sem mudança), [09:30] Larissa (decisão: reuso máximo). **Referencia arquivos reais** (ver lista CÓDIGO) |
+| 006 | `ADR-006-reuso-dos-padroes-existentes.md` | Módulo `src/modules/webhooks` no padrão do projeto; AppError/WEBHOOK_*/Pino/error middleware/Zod | [09:27] Bruno (padrão modular controller/service/repository/routes/schemas), [09:28] Bruno (worker: entry `src/worker.ts` proposto + `webhook.processor.ts` no módulo; códigos WEBHOOK_NOT_FOUND, WEBHOOK_INVALID_URL, WEBHOOK_SECRET_REQUIRED), [09:29] Larissa (prefixo WEBHOOK_), [09:29] Bruno (Pino; error middleware sem mudança), [09:30] Larissa (decisão: reuso máximo). **Referencia arquivos reais** (ver lista CÓDIGO) |
 | 007 | `ADR-007-payload-snapshot-na-insercao.md` | Payload renderizado (snapshot) na inserção da outbox; PK UUID | [09:51] Diego+Larissa (UUID segue padrão do projeto), [09:51] Bruno (dúvida snapshot vs render no envio), [09:52] Larissa (snapshot: evento reflete estado do momento; render tardio descartado: "caso esquisito" se pedido mudar), [09:52] Diego+Bruno (decidido) |
 
 ### Fora de escopo / adiado (NUNCA como requisito)
@@ -144,3 +147,5 @@ WEBHOOK_NOT_FOUND (404), WEBHOOK_INVALID_URL (400, inclui não-https), WEBHOOK_S
 1. **2026-07-16 — Escopo ampliado após aprovação do plano**: usuária pediu skill reutilizável (`design-docs`) para projetos futuros → criada Fase 0.5; escolhida arquitetura de skill suite única com references por documento (DRY) em vez de 5 skills separadas.
 2. **2026-07-16 — Requisito de economia de tokens adicionado**: protocolo de leitura única + mapa de âncoras + verificação por script incorporado ao plano e à skill; loop de evals do skill-creator descartado (custo alto) em favor de validação por dogfooding no próprio desafio.
 3. **2026-07-16 — Usuária questionou leitura de arquivos do código**: justificada como leitura única para ancorar o FDD em detalhes reais (assinatura do changeStatus, hierarquia de erros, convenções do schema); política registrada: nunca reler fontes, usar o Mapa de Âncoras.
+4. **2026-07-16 — Regra de git corrigida em execução**: commit da Fase 0 foi feito direto na main; usuária interrompeu e definiu: nunca commitar na main e usar o agent `caverman-commit`. Main restaurada, trabalho movido para a branch `docs/design-docs-webhooks`, regra persistida em CLAUDE.md global + este plano + memória.
+5. **2026-07-16 — Script pegou alucinação de caminho e um falso-positivo**: 1ª rodada acusou `src/worker.ts` citado sem marcação "proposto" (4 ocorrências corrigidas nos docs); 2ª rodada expôs bug do próprio script (regex capturava `docs/scripts/...` dentro de `design-docs/scripts/...`) — corrigido na skill (lookbehind), não em contorno local. Rodada final: verde.
